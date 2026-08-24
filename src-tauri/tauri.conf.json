@@ -14,7 +14,8 @@
       {
         "title": "File Signer",
         "width": 800,
-        "height": 600
+        "height": 700,
+        "center": true
       }
     ],
     "security": {
