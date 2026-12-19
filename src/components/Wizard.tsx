@@ -85,7 +85,9 @@ export default function Wizard({
         files: state.files,
 
         certificate:
-          state.certificateSource === "file" ? state.certificate : "",
+          state.certificateSource === "file" && !!state.certificate
+            ? state.certificate
+            : "",
 
         password:
           state.certificateSource === "file"
