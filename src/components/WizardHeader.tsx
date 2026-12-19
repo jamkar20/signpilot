@@ -5,22 +5,10 @@ interface WizardHeaderProps {
 }
 
 const steps = [
-  {
-    id: 1,
-    title: "SignTool",
-  },
-  {
-    id: 2,
-    title: "Certificate",
-  },
-  {
-    id: 3,
-    title: "Options",
-  },
-  {
-    id: 4,
-    title: "Files",
-  },
+  { id: 1, title: "SignTool" },
+  { id: 2, title: "Certificate" },
+  { id: 3, title: "Options" },
+  { id: 4, title: "Files" },
 ];
 
 export default function WizardHeader({ step }: WizardHeaderProps) {
@@ -36,11 +24,11 @@ export default function WizardHeader({ step }: WizardHeaderProps) {
               <div className="flex w-24 flex-col items-center">
                 <div
                   className={[
-                    "flex h-8 w-8 items-center justify-center rounded-full text-xs font-medium transition-all duration-300",
+                    "flex h-8 w-8 items-center justify-center rounded-full text-xs font-medium transition-all duration-300 ease-out",
                     completed
                       ? "bg-green-500 text-white"
                       : active
-                        ? "bg-zinc-100 text-zinc-900"
+                        ? "scale-110 bg-zinc-100 text-zinc-900 ring-4 ring-zinc-100/15"
                         : "bg-zinc-800 text-zinc-500",
                   ].join(" ")}
                 >
@@ -49,7 +37,7 @@ export default function WizardHeader({ step }: WizardHeaderProps) {
 
                 <span
                   className={[
-                    "mt-2 text-center text-xs transition-colors",
+                    "mt-2 text-center text-xs transition-colors duration-300",
                     active ? "text-zinc-100" : "text-zinc-500",
                   ].join(" ")}
                 >
@@ -58,12 +46,14 @@ export default function WizardHeader({ step }: WizardHeaderProps) {
               </div>
 
               {index < steps.length - 1 && (
-                <div
-                  className={[
-                    "h-px w-10 transition-colors duration-300",
-                    completed ? "bg-green-500" : "bg-zinc-800",
-                  ].join(" ")}
-                />
+                <div className="relative h-px w-10 overflow-hidden bg-zinc-800">
+                  <div
+                    className={[
+                      "absolute inset-0 origin-left bg-green-500 transition-transform duration-500 ease-out",
+                      completed ? "scale-x-100" : "scale-x-0",
+                    ].join(" ")}
+                  />
+                </div>
               )}
             </div>
           );

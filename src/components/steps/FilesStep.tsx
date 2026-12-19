@@ -52,7 +52,7 @@ export default function FilesStep({
   // Signing
   if (signing) {
     return (
-      <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
+      <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-4">
         <div className="flex items-center gap-3">
           <div className="h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-zinc-700 border-t-zinc-200" />
 
@@ -80,7 +80,7 @@ export default function FilesStep({
       successCount === results.length;
 
     return (
-      <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
+      <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-4">
         {/* Result Header */}
         <div className="flex items-center gap-3">
           <div
@@ -160,7 +160,7 @@ export default function FilesStep({
   // Error
   if (signError) {
     return (
-      <div className="rounded-2xl border border-red-900/50 bg-zinc-900 p-5">
+      <div className="rounded-2xl border border-red-900/50 bg-zinc-900 p-4">
         <div className="flex items-start gap-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-500/10 text-sm text-red-400">
             ✕
@@ -190,7 +190,7 @@ export default function FilesStep({
 
   // File Selection
   return (
-    <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
+    <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-4">
       {/* Header */}
       <div className="mb-4 flex items-center justify-between">
         <div>

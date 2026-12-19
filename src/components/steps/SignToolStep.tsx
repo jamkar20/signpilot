@@ -46,13 +46,13 @@ export default function SignToolStep({ state, setState }: Props) {
       </div>
 
       {loading ? (
-        <div className="flex items-center gap-3 rounded-xl border border-zinc-800 bg-zinc-950 p-5">
+        <div className="flex items-center gap-3 rounded-xl border border-zinc-800 bg-zinc-950 p-4">
           <div className="h-5 w-5 animate-spin rounded-full border-2 border-zinc-700 border-t-zinc-200" />
 
           <span className="text-sm text-zinc-400">Detecting SignTool...</span>
         </div>
       ) : state.signTool ? (
-        <div className="rounded-xl border border-green-900/50 bg-green-950/20 p-5">
+        <div className="rounded-xl border border-green-900/50 bg-green-950/20 p-4">
           <div className="flex items-center gap-3">
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-green-500/10 text-green-400">
               ✓
@@ -70,7 +70,7 @@ export default function SignToolStep({ state, setState }: Props) {
           </div>
         </div>
       ) : (
-        <div className="rounded-xl border border-red-900/50 bg-red-950/20 p-5">
+        <div className="rounded-xl border border-red-900/50 bg-red-950/20 p-4">
           <div className="flex items-center gap-3">
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-red-500/10 text-red-400">
               !

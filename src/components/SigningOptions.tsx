@@ -20,15 +20,14 @@ export default function SigningOptions({
   onTimestampUrlChange,
 }: SigningOptionsProps) {
   return (
-    <section className="rounded-xl border border-zinc-800 bg-zinc-900 p-5">
-      <h2 className="text-sm font-medium">Signing Options</h2>
+    <section className="rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2.5">
+      {/* Row 1: title + hash algorithm */}
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-sm font-medium">Signing Options</h2>
 
-      <div className="mt-4 space-y-5">
-        {/* Hash Algorithm */}
-
-        <div>
+        <div className="flex items-center gap-2">
           <label htmlFor="hash-algorithm" className="text-xs text-zinc-400">
-            Hash Algorithm
+            Hash
           </label>
 
           <select
@@ -37,7 +36,7 @@ export default function SigningOptions({
             onChange={(event) =>
               onHashAlgorithmChange(event.target.value as typeof hashAlgorithm)
             }
-            className="mt-2 w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-200 outline-none focus:border-zinc-600"
+            className="w-28 rounded-md border border-zinc-800 bg-zinc-950 px-2 py-1 text-xs text-zinc-200 outline-none focus:border-zinc-600"
           >
             {HASH_ALGORITHMS.map((algorithm) => (
               <option key={algorithm} value={algorithm}>
@@ -46,46 +45,34 @@ export default function SigningOptions({
             ))}
           </select>
         </div>
+      </div>
 
-        {/* Timestamp */}
+      {/* Row 2: timestamp toggle + server (fixed height, no layout jump) */}
+      <div className="mt-2 flex items-center gap-2.5">
+        <label
+          className="flex shrink-0 cursor-pointer items-center gap-2 text-xs text-zinc-200"
+          title="Add an RFC 3161 timestamp to the signature."
+        >
+          <input
+            type="checkbox"
+            checked={timestampEnabled}
+            onChange={(event) => onTimestampEnabledChange(event.target.checked)}
+            className="h-3.5 w-3.5 accent-zinc-200"
+          />
+          Timestamp
+        </label>
 
-        <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-4">
-          <label className="flex cursor-pointer items-start gap-3">
-            <input
-              type="checkbox"
-              checked={timestampEnabled}
-              onChange={(event) =>
-                onTimestampEnabledChange(event.target.checked)
-              }
-              className="mt-0.5 h-4 w-4 accent-zinc-200"
-            />
-
-            <div>
-              <p className="text-sm text-zinc-200">Add Timestamp</p>
-
-              <p className="mt-1 text-xs text-zinc-500">
-                Add an RFC 3161 timestamp to the signature.
-              </p>
-            </div>
-          </label>
-
-          {timestampEnabled && (
-            <div className="mt-4">
-              <label htmlFor="timestamp-url" className="text-xs text-zinc-400">
-                Timestamp Server
-              </label>
-
-              <input
-                id="timestamp-url"
-                type="url"
-                value={timestampUrl}
-                onChange={(event) => onTimestampUrlChange(event.target.value)}
-                placeholder="http://ts.quovadisglobal.com/eu"
-                className="mt-2 w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-200 outline-none placeholder:text-zinc-600 focus:border-zinc-600"
-              />
-            </div>
-          )}
-        </div>
+        <input
+          id="timestamp-url"
+          type="url"
+          aria-label="Timestamp Server"
+          value={timestampUrl}
+          disabled={!timestampEnabled}
+          onChange={(event) => onTimestampUrlChange(event.target.value)}
+          placeholder="http://ts.quovadisglobal.com/eu"
+          spellCheck={false}
+          className="min-w-0 flex-1 rounded-md border border-zinc-800 bg-zinc-950 px-2 py-1 text-xs text-zinc-200 outline-none placeholder:text-zinc-600 focus:border-zinc-600 disabled:cursor-not-allowed disabled:opacity-40"
+        />
       </div>
     </section>
   );

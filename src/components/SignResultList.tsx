@@ -19,7 +19,7 @@ export default function SignResultList({
     successCount === results.length;
 
   return (
-    <section className="rounded-xl border border-zinc-800 bg-zinc-900 p-5">
+    <section className="rounded-xl border border-zinc-800 bg-zinc-900 p-4">
 
       <div className="mb-4">
         <h2 className="text-sm font-medium">

@@ -16,7 +16,7 @@ export default function WizardNavigation({
   signing,
 }: WizardNavigationProps) {
   return (
-    <div className="mt-6 flex items-center justify-between">
+    <div className="mt-3 flex items-center justify-between">
       <button
         type="button"
         onClick={onBack}

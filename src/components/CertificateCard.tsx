@@ -16,7 +16,7 @@ export default function CertificateCard({
   const certificateName = certificate ? certificate.split(/[\\/]/).pop() : null;
 
   return (
-    <section className="rounded-xl border border-zinc-800 bg-zinc-900 p-5">
+    <section className="rounded-xl border border-zinc-800 bg-zinc-900 p-4">
       <h2 className="text-sm font-medium">Certificate</h2>
 
       <div className="mt-4 flex gap-2">

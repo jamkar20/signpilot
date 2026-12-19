@@ -15,6 +15,11 @@ const initialState: SigningState = {
 
   timestampUrl: "http://ts.quovadisglobal.com/eu",
 
+  certificateSource: "file",
+  certificateThumbprint: "",
+  certificateStore: "My",
+  certificateMachineStore: false,
+
   files: [],
 };
 
@@ -24,7 +29,7 @@ function App() {
   const [state, setState] = useState<SigningState>(initialState);
 
   return (
-    <main className="min-h-screen bg-zinc-950 p-6 text-zinc-100">
+    <main className="min-h-screen bg-zinc-950 p-3 text-zinc-100">
       <div className="mx-auto max-w-2xl">
         <header className="mb-8">
           <h1 className="text-2xl font-semibold">File Signer</h1>
