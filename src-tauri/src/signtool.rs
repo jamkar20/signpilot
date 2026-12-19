@@ -13,8 +13,15 @@ pub struct SignToolInfo {
 #[serde(rename_all = "camelCase")]
 pub struct SignRequest {
     pub files: Vec<String>,
-    pub certificate: String,
+
+    pub certificate: Option<String>,
     pub password: Option<String>,
+
+    pub certificate_source: String,
+    pub certificate_thumbprint: Option<String>,
+    pub certificate_store: Option<String>,
+    pub certificate_machine_store: bool,
+
     pub hash_algorithm: String,
     pub timestamp_enabled: bool,
     pub timestamp_url: Option<String>,
@@ -130,22 +137,56 @@ pub fn sign_files(request: SignRequest) -> Result<Vec<SignResult>, String> {
     Ok(results)
 }
 
+
 fn validate_request(request: &SignRequest) -> Result<(), String> {
     if request.files.is_empty() {
         return Err("No files were selected.".into());
     }
 
-    if request.certificate.trim().is_empty() {
-        return Err("No certificate was selected.".into());
-    }
+    match request.certificate_source.as_str() {
+        "file" => {
+            let certificate = request.certificate.as_deref().unwrap_or("");
 
-    let certificate = Path::new(&request.certificate);
+            if certificate.trim().is_empty() {
+                return Err("No certificate was selected.".into());
+            }
 
-    if !certificate.is_file() {
-        return Err(format!(
-            "Certificate file does not exist: {}",
-            request.certificate
-        ));
+            if !Path::new(certificate).is_file() {
+                return Err(format!(
+                    "Certificate file does not exist: {}",
+                    certificate
+                ));
+            }
+        }
+
+        "store" => {
+            let thumbprint = request
+                .certificate_thumbprint
+                .as_deref()
+                .unwrap_or("");
+
+            let normalized = thumbprint.replace(' ', "");
+
+            if normalized.is_empty() {
+                return Err("Certificate thumbprint is required.".into());
+            }
+
+            if !normalized.bytes().all(|b| b.is_ascii_hexdigit()) {
+                return Err("Invalid certificate thumbprint.".into());
+            }
+
+            if normalized.len() != 40 {
+                return Err("Certificate thumbprint must be 40 hexadecimal characters.".into());
+            }
+
+            let store = request.certificate_store.as_deref().unwrap_or("My");
+
+            if !matches!(store, "My" | "WebHosting") {
+                return Err("Unsupported certificate store.".into());
+            }
+        }
+
+        _ => return Err("Unsupported certificate source.".into()),
     }
 
     signtool_hash_algorithm(&request.hash_algorithm)?;
@@ -167,10 +208,14 @@ fn validate_request(request: &SignRequest) -> Result<(), String> {
     Ok(())
 }
 
-fn sign_single_file(signtool: &Path, file: &str, request: &SignRequest) -> SignResult {
+
+fn sign_single_file(
+    signtool: &Path,
+    file: &str,
+    request: &SignRequest,
+) -> SignResult {
     let hash_algorithm = match signtool_hash_algorithm(&request.hash_algorithm) {
         Ok(value) => value,
-
         Err(error) => {
             return SignResult {
                 file: file.to_string(),
@@ -186,13 +231,48 @@ fn sign_single_file(signtool: &Path, file: &str, request: &SignRequest) -> SignR
     command
         .arg("sign")
         .arg("/fd")
-        .arg(hash_algorithm)
-        .arg("/f")
-        .arg(&request.certificate);
+        .arg(hash_algorithm);
 
-    if let Some(password) = &request.password {
-        if !password.is_empty() {
-            command.arg("/p").arg(password);
+    match request.certificate_source.as_str() {
+        "file" => {
+            command
+                .arg("/f")
+                .arg(request.certificate.as_deref().unwrap_or(""));
+
+            if let Some(password) = &request.password {
+                if !password.is_empty() {
+                    command.arg("/p").arg(password);
+                }
+            }
+        }
+
+        "store" => {
+            let thumbprint = request
+                .certificate_thumbprint
+                .as_deref()
+                .unwrap_or("")
+                .replace(' ', "");
+
+            command
+                .arg("/sha1")
+                .arg(thumbprint)
+                .arg("/s")
+                .arg(
+                    request.certificate_store.as_deref().unwrap_or("My")
+                );
+
+            if request.certificate_machine_store {
+                command.arg("/sm");
+            }
+        }
+
+        _ => {
+            return SignResult {
+                file: file.to_string(),
+                success: false,
+                exit_code: None,
+                message: "Unsupported certificate source.".into(),
+            };
         }
     }
 
@@ -210,7 +290,6 @@ fn sign_single_file(signtool: &Path, file: &str, request: &SignRequest) -> SignR
 
     let output = match command.output() {
         Ok(output) => output,
-
         Err(error) => {
             return SignResult {
                 file: file.to_string(),
@@ -223,9 +302,13 @@ fn sign_single_file(signtool: &Path, file: &str, request: &SignRequest) -> SignR
 
     let exit_code = output.status.code();
 
-    let stdout = String::from_utf8_lossy(&output.stdout).trim().to_string();
+    let stdout = String::from_utf8_lossy(&output.stdout)
+        .trim()
+        .to_string();
 
-    let stderr = String::from_utf8_lossy(&output.stderr).trim().to_string();
+    let stderr = String::from_utf8_lossy(&output.stderr)
+        .trim()
+        .to_string();
 
     let message = if output.status.success() {
         if stdout.is_empty() {

@@ -8,8 +8,15 @@ export interface SignToolInfo {
 
 export interface SignRequest {
   files: string[];
+
   certificate: string;
   password?: string;
+
+  certificateSource: "file" | "store";
+  certificateThumbprint?: string;
+  certificateStore?: string;
+  certificateMachineStore?: boolean;
+
   hashAlgorithm: "SHA-256" | "SHA-384" | "SHA-512";
   timestampEnabled: boolean;
   timestampUrl?: string;
